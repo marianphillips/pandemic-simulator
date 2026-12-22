@@ -4,26 +4,23 @@ A desktop app that shows how an outbreak could spread across the UK. Pick a dise
 
 It is an illustration, not a forecast. It has not been checked against real outbreaks, and it assumes nobody is immune and nobody changes their behaviour. Do not use it for health decisions.
 
-## Set it up on a Mac
+## Run it on a Mac
 
-You need Python 3.12 or newer. It is free from [python.org](https://www.python.org/downloads/).
+You need git and Python 3.12 or newer. Paste this into Terminal the first time:
 
-1. On the repository's GitHub page, choose **Code**, then **Download ZIP**. Open the ZIP in your Downloads folder to unpack it.
-2. Open the Terminal app. Type `cd `, with a space after it, drag the unpacked folder into the window, and press Return.
-3. Paste these two lines and press Return. They install the app's parts inside that folder only.
+```
+git clone https://github.com/marianphillips/pandemic-simulator.git
+cd pandemic-simulator
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pandemic_simulator
+```
 
-   ```
-   python3 -m venv .venv
-   .venv/bin/python -m pip install -r requirements.txt
-   ```
+After that, run this from the `pandemic-simulator` folder:
 
-4. Start the app:
-
-   ```
-   .venv/bin/python -m pandemic_simulator
-   ```
-
-Next time, you only need steps 2 and 4. To remove the app, delete the folder.
+```
+.venv/bin/python -m pandemic_simulator
+```
 
 ## Privacy and cost
 
