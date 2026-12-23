@@ -6,21 +6,17 @@ It is an illustration, not a forecast. It has not been checked against real outb
 
 ## Run it on a Mac
 
-You need git and Python 3.12 or newer. Paste this into Terminal the first time:
+You need git and Python 3.12 or newer. The Python that comes with Apple's developer tools is usually older, so you may need the free installer from [python.org](https://www.python.org/downloads/).
+
+The first time, paste this into Terminal:
 
 ```
 git clone https://github.com/marianphillips/pandemic-simulator.git
 cd pandemic-simulator
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m pandemic_simulator
+./run.sh
 ```
 
-After that, run this from the `pandemic-simulator` folder:
-
-```
-.venv/bin/python -m pandemic_simulator
-```
+After that, run `./run.sh` from the `pandemic-simulator` folder. It checks your Python version, installs what the app needs the first time, and starts the app.
 
 ## Privacy and cost
 
