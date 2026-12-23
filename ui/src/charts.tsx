@@ -27,7 +27,8 @@ echarts.use([
 
 const INK = "#191919";
 const MUTED = "#666666";
-const LINE = "#257de0";
+export const SCENARIO_COLORS = ["#257de0", "#f47230"];
+const SELECTED = "#e24d8b";
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 
 const BANDS = [
@@ -89,7 +90,7 @@ export function UKMap({ setup, selected, onSelect, infectious, rate }: MapProps)
         type: "piecewise",
         pieces: BANDS,
         left: 16,
-        top: 40,
+        top: 64,
         itemGap: 6,
         itemWidth: 16,
         itemHeight: 12,
@@ -117,7 +118,7 @@ export function UKMap({ setup, selected, onSelect, infectious, rate }: MapProps)
           },
           select: {
             label: { show: false },
-            itemStyle: { areaColor: "inherit", borderColor: "#f47230", borderWidth: 2.5 },
+            itemStyle: { areaColor: "inherit", borderColor: SELECTED, borderWidth: 2.5 },
           },
         },
       ],
@@ -154,16 +155,18 @@ export function UKMap({ setup, selected, onSelect, infectious, rate }: MapProps)
   );
 }
 
-interface InfectionsProps {
+export interface Series {
+  name: string;
+  color: string;
   values: number[];
-  day: number;
   startMonth: number;
 }
 
-export function InfectionsChart({ values, day, startMonth }: InfectionsProps) {
+export function InfectionsChart({ series, day }: { series: Series[]; day: number }) {
   const { holder, chart } = useChart();
 
   useEffect(() => {
+    const longest = Math.max(...series.map(({ values }) => values.length));
     chart.current!.setOption({
       animation: false,
       textStyle: { fontFamily: FONT },
@@ -173,12 +176,17 @@ export function InfectionsChart({ values, day, startMonth }: InfectionsProps) {
         renderMode: "richText",
         formatter: (items: { dataIndex: number }[]) => {
           const index = items[0].dataIndex;
-          return `${dayLabel(index, startMonth)}\n${whole(values[index])} new infections`;
+          if (series.length === 1) {
+            const { values, startMonth } = series[0];
+            return `${dayLabel(index, startMonth)}\n${whole(values[index])} new infections`;
+          }
+          const lines = series.map(({ name, values }) => `${name}: ${whole(values[index] ?? 0)}`);
+          return [`Day ${index}, new infections`, ...lines].join("\n");
         },
       },
       xAxis: {
         type: "category",
-        data: values.map((_, index) => index),
+        data: Array.from({ length: longest }, (_, index) => index),
         boundaryGap: false,
         axisLine: { lineStyle: { color: "#c8c8c8" } },
         axisTick: { show: false },
@@ -191,18 +199,17 @@ export function InfectionsChart({ values, day, startMonth }: InfectionsProps) {
         splitLine: { lineStyle: { color: "#ececec" } },
         axisLabel: { color: MUTED, formatter: whole },
       },
-      series: [
-        {
-          type: "line",
-          data: values,
-          showSymbol: false,
-          lineStyle: { width: 2, color: LINE },
-          itemStyle: { color: LINE },
-          areaStyle: { color: LINE, opacity: 0.1 },
-        },
-      ],
+      series: series.map(({ name, color, values }) => ({
+        type: "line",
+        name,
+        data: values,
+        showSymbol: false,
+        lineStyle: { width: 2, color },
+        itemStyle: { color },
+        areaStyle: { color, opacity: series.length === 1 ? 0.1 : 0 },
+      })),
     });
-  }, [values, startMonth, chart]);
+  }, [series, chart]);
 
   useEffect(() => {
     chart.current!.setOption({
@@ -218,7 +225,7 @@ export function InfectionsChart({ values, day, startMonth }: InfectionsProps) {
         },
       ],
     });
-  }, [day, values, chart]);
+  }, [day, series, chart]);
 
   return (
     <div ref={holder} className="infections" role="img" aria-label="Chart of new infections each day" />
